@@ -138,30 +138,6 @@ export const DATA = {
   },
   work: [
     {
-      company: "Sunzala Marketplace",
-      href: "https://www.sunzala.app",
-      badges: [],
-      location: "Kabul, Afghanistan",
-      title: "Full-Stack Developer",
-      logoUrl: "https://www.google.com/s2/favicons?domain=sunzala.app&sz=128",
-      start: "Jun 2026",
-      end: "Present",
-      description:
-        "Contributed to the development of **Sunzala**, an Afghan marketplace for **digital and physical products**, using **Next.js**, **React**, **TypeScript**, **NestJS**, and **PostgreSQL**. Worked across **frontend interfaces**, **backend APIs**, **database design**, **deployment**, and ongoing feature development.",
-    },
-    {
-      company: "Profitwave360 LLC",
-      href: "https://profitwave360.com",
-      badges: [],
-      location: "Remote",
-      title: "Software Engineer",
-      logoUrl: "https://www.google.com/s2/favicons?domain=profitwave360.com&sz=128",
-      start: "May 2026",
-      end: "Jul 2026",
-      description:
-        "Developed and maintained the **Profitwave360 website**, improving features, user experience, **page performance**, **technical SEO**, **calculators**, and content-focused service pages.",
-    },
-    {
       company: "blissio.ai",
       href: "https://blissio.ai",
       badges: [],
@@ -182,6 +158,18 @@ export const DATA = {
           href: "https://apps.apple.com/us/app/blissio-ai-focus-app-blocker/id6741106932",
         },
       ],
+    },
+    {
+      company: "Profitwave360 LLC",
+      href: "https://profitwave360.com",
+      badges: [],
+      location: "Remote",
+      title: "Software Engineer",
+      logoUrl: "https://www.google.com/s2/favicons?domain=profitwave360.com&sz=128",
+      start: "May 2026",
+      end: "Jul 2026",
+      description:
+        "Developed and maintained the **Profitwave360 website**, improving features, user experience, **page performance**, **technical SEO**, **calculators**, and content-focused service pages.",
     },
     {
       company: "AseelApp",
