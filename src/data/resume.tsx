@@ -138,28 +138,16 @@ export const DATA = {
   },
   work: [
     {
-      company: "New Link Group of Companies",
-      href: "https://otatraveltours.com/en",
-      badges: [],
-      location: "Kabul, Afghanistan",
-      title: "Full-Stack Developer",
-      logoUrl: "https://www.google.com/s2/favicons?domain=otatraveltours.com&sz=128",
-      start: "Aug 2026",
-      end: "Present",
-      description:
-        "Building a **ticket reservation and booking platform**: responsive flight search and booking workflows in **React** and **Next.js**, plus scalable **NestJS** and **Express** APIs using **MySQL**, **gRPC**, and **RabbitMQ**. Integrating real-time airline and travel-provider availability, pricing, and booking data, while building APIs used by partner platforms including **HesabPay**, **e& Afghanistan**, and **Azizi Bank** in their mobile applications.",
-    },
-    {
       company: "Sunzala Marketplace",
       href: "https://www.sunzala.app",
       badges: [],
       location: "Kabul, Afghanistan",
-      title: "Founder & Developer",
+      title: "Full-Stack Developer",
       logoUrl: "https://www.google.com/s2/favicons?domain=sunzala.app&sz=128",
       start: "Jun 2026",
       end: "Present",
       description:
-        "Founded and independently developing a **marketplace for digital and physical products** with **Next.js**, **React**, **TypeScript**, **NestJS**, and **PostgreSQL**. Owning the product from **architecture** and **secure APIs** through **database design**, **deployment**, **infrastructure**, and ongoing development.",
+        "Contributed to the development of **Sunzala**, an Afghan marketplace for **digital and physical products**, using **Next.js**, **React**, **TypeScript**, **NestJS**, and **PostgreSQL**. Worked across **frontend interfaces**, **backend APIs**, **database design**, **deployment**, and ongoing feature development.",
     },
     {
       company: "Profitwave360 LLC",
@@ -254,9 +242,9 @@ export const DATA = {
       video: "",
     },
     {
-      title: "Sunzala Afghan Store",
+      title: "Sunzala Marketplace",
       description:
-        "An Afghan marketplace connecting buyers with authentic crafts, spices, clothing, and gemstones.",
+        "Helped develop a multilingual marketplace for Afghan users, contributing to the storefront, backend services, product management, and order workflows.",
       technologies: ["Next.js", "React", "TypeScript", "NestJS", "PostgreSQL"],
       href: "https://www.sunzala.app/",
       links: [],
