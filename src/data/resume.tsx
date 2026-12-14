@@ -12,7 +12,7 @@ import { Docker } from "@/components/ui/svgs/docker";
 export const DATA = {
   name: "Jailan Samun",
   initials: "JS",
-  url: "https://sleepany.com",
+  url: "https://www.jailans.cv/",
   resumeUrl: "/Jailan_Samun_CV.pdf",
   location: "Kabul, Afghanistan",
   locationLink: "https://maps.google.com/?q=Kabul,Afghanistan",
