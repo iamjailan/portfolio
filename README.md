@@ -55,7 +55,7 @@ Full Stack Software Developer with 5+ years of experience building web and mobil
 
 ## 🌐 Portfolio
 
-- Portfolio: http://iamjailan.vercel.app/
+- Portfolio: https://www.jailans.cv/
 - LinkedIn: https://www.linkedin.com/in/iamjailan/
 
 ## 📫 Contact
