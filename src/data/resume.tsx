@@ -160,6 +160,18 @@ export const DATA = {
       ],
     },
     {
+      company: "Sunzala Digital",
+      href: "https://www.sunzala.app/",
+      badges: [],
+      location: "Freelance",
+      title: "Freelance Full-Stack Developer",
+      logoUrl: "https://www.google.com/s2/favicons?domain=www.sunzala.app&sz=128",
+      start: "Apr 2026",
+      end: "Oct 2026",
+      description:
+        "Built the **frontend and backend** of **Sunzala Digital**, a **digital services platform**, using **Next.js**, **Tailwind CSS**, **NestJS**, **PostgreSQL**, **Redis**, and **Amazon S3**. Managed the platform's **deployment**.",
+    },
+    {
       company: "Profitwave360 LLC",
       href: "https://profitwave360.com",
       badges: [],
