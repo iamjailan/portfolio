@@ -2,9 +2,10 @@ import BlurFade from "@/components/magicui/blur-fade";
 import { allPosts } from "content-collections";
 import { DATA } from "@/data/resume";
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { paginate, normalizePage } from "@/lib/pagination";
-import { ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 const pageDescription = "Thoughts on software development, life, and more.";
 
@@ -69,32 +70,41 @@ export default async function BlogPage({
       {paginatedPosts.length > 0 ? (
         <>
           <BlurFade delay={BLUR_FADE_DELAY * 2}>
-            <div className="flex flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
               {paginatedPosts.map((post, id) => {
                 const slug = post._meta.path.replace(/\.mdx$/, "");
-                const indexNumber = (pagination.page - 1) * PAGE_SIZE + id + 1;
                 return (
                   <BlurFade delay={BLUR_FADE_DELAY * 3 + id * 0.05} key={slug}>
                     <Link
-                      className="flex items-start gap-x-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={`/blog/${slug}`}
                     >
-                      <span className="text-xs font-mono tabular-nums font-medium mt-[5px]">
-                        {String(indexNumber).padStart(2, "0")}.
-                      </span>
-                      <div className="flex flex-col gap-y-2 flex-1">
-                        <p className="tracking-tight text-lg font-medium">
-                          <span className="group-hover:text-foreground transition-colors">
+                      <div className="relative aspect-[3/2] overflow-hidden bg-slate-950">
+                        {post.image && (
+                          <Image
+                            src={post.image}
+                            alt=""
+                            fill
+                            sizes="(max-width: 640px) 100vw, 320px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            preload={id === 0 && currentPage === 1}
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+                        <div className="absolute inset-x-0 bottom-0 p-4">
+                          <h2 className="text-lg font-semibold leading-snug tracking-tight text-white">
                             {post.title}
-                            <ChevronRight
-                              className="ml-1 inline-block size-4 stroke-3 text-muted-foreground opacity-0 -translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
-                              aria-hidden
-                            />
-                          </span>
+                          </h2>
+                        </div>
+                      </div>
+                      <div className="flex flex-1 flex-col gap-2 p-4">
+                        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                          {post.summary}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {post.publishedAt}
-                        </p>
+                        <div className="mt-auto flex items-center justify-between pt-3 text-xs text-muted-foreground">
+                          <span>{post.publishedAt} · {post.readingMinutes} min read</span>
+                          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                        </div>
                       </div>
                     </Link>
                   </BlurFade>

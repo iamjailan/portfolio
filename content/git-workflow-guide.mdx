@@ -1,38 +1,59 @@
 ---
 title: "Git Workflow Guide: From Chaos to Clarity"
-publishedAt: "2024-12-10"
-updatedAt: "2024-12-10"
-author: "John Doe"
-summary: "Master Git workflows that keep your team productive and your codebase healthy."
-image: "https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=800&h=192&fit=crop"
+publishedAt: "2026-12-10"
+updatedAt: "2026-12-14"
+author: "Jailan Samun"
+readingMinutes: 4
+summary: "A clear branch, commit, review, and release workflow for small teams."
+image: "/blog/git-workflow-guide.webp"
 ---
 
-# Git Workflow Guide: From Chaos to Clarity
+A Git workflow is useful when it reduces surprises for the next person. A small team rarely needs a complicated branch hierarchy. Start with a healthy `main` branch, short topic branches, and pull requests that explain their intent. Adjust the workflow when release or compliance needs require more structure.
 
-Git is powerful, but teams usually struggle because they don’t agree on a few basics. A simple workflow keeps history readable, reviews focused, and releases less stressful.
+## Start from a known base
 
-This is a lightweight guide you can adopt in a day and iterate on later.
+Pull the latest changes before starting a task, then create a branch with a descriptive name. Keep unrelated work on separate branches so reviewers can understand one change at a time.
 
-## A simple team workflow
+```bash
+git switch main
+git pull --ff-only
+git switch -c feature/blog-search
+```
 
-- Branch from `main` for every change.
-- Keep branches small and short-lived.
-- Open a pull request early and ask for review.
-- Merge back to `main` once tests pass.
+The `--ff-only` option avoids creating an unexpected merge commit during a pull. If local commits have diverged, stop and decide how to integrate them rather than letting a default command choose for you. Never discard uncommitted changes just to make the branch command succeed.
 
-## Commit message tips
+## Make commits explain decisions
 
-- Start with a clear verb (“add”, “fix”, “remove”, “refactor”).
-- Keep the first line short and specific.
-- Prefer multiple small commits over one giant “WIP”.
+Stage the files you intend to include, inspect the staged diff, and write a subject that describes the result: `Add pagination to blog search` is more useful than `updates`. A commit should be coherent enough to review or revert. It does not have to represent every keystroke or be tiny for its own sake.
 
-## PR checklist
+```bash
+git add src/app/blog
+git diff --cached
+git commit -m "Add pagination to blog search"
+```
 
-1. Explain what changed and why.
-2. Link the issue or describe the user impact.
-3. Add tests (or explain why not).
-4. Keep the diff small enough to review quickly.
+Before sharing a branch, run the checks relevant to the change. A documentation edit may need link and build checks; a behavior change may need tests. Keep generated files and lockfile changes in the review when they are part of the task, and call out unrelated local files.
 
-## Wrap-up
+## Open a reviewable pull request
 
-The goal isn’t “perfect Git” — it’s fewer surprises and faster collaboration. Start simple, write down the rules, and improve them as your team grows.
+Write what changed, why it changed, how you verified it, and any rollout concern. Link the issue if there is one. Open a draft pull request while work is in progress when early feedback would help; mark it ready only when the change is reviewable. Reviewers can then focus on behavior, security, accessibility, and maintainability rather than reconstructing the purpose from a diff.
+
+If your repository protects `main`, let required reviews and checks finish before merging. Choose a merge strategy as a team. Squash merging keeps one commit per pull request; merge commits preserve branch history. Neither strategy repairs a confusing pull request, so keep the scope clear first.
+
+## Update a branch without losing work
+
+When `main` moves, you can merge it into your branch or rebase your local branch onto it. Rebasing rewrites commit IDs. Avoid rebasing commits that other people are already using unless your team has agreed on that workflow. Resolve conflicts carefully and rerun the affected checks. A conflict is a chance to check how two changes interact, not just a set of markers to remove.
+
+For an urgent production fix, branch from the version you will actually release, keep the patch focused, and bring it back to the main line. Write down any exception to the normal flow so the same fix is not accidentally lost.
+
+## Keep the rule set small
+
+A practical team agreement can fit on one page:
+
+1. Branch from the current `main` for a focused task.
+2. Commit coherent changes with descriptive messages.
+3. Open a pull request with context and evidence.
+4. Merge after the relevant checks and review pass.
+5. Delete merged topic branches and keep `main` deployable.
+
+This is a starting point, not a universal law. The official [Git topic-branch workflow](https://git-scm.com/docs/gitworkflows) and [GitHub pull request guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request) describe the tradeoffs in more detail.

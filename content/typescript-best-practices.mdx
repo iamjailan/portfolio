@@ -1,41 +1,71 @@
 ---
 title: "TypeScript Best Practices for Clean, Maintainable Code"
-publishedAt: "2024-12-08"
-updatedAt: "2024-12-08"
-author: "John Doe"
-summary: "Essential TypeScript patterns and practices that will make your codebase more robust and easier to maintain."
-image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=192&fit=crop"
+publishedAt: "2026-12-06"
+updatedAt: "2026-12-14"
+author: "Jailan Samun"
+readingMinutes: 4
+summary: "Practical TypeScript 5.9 patterns for safer boundaries, clearer models, and simpler refactoring."
+image: "/blog/typescript-best-practices.webp"
 ---
 
-# TypeScript Best Practices for Clean, Maintainable Code
+TypeScript makes a codebase easier to change when types describe real states and errors appear close to their source. This guide targets TypeScript 5.9, the version used by this site. Most of the habits also work in earlier versions, but checking a snippet against your own compiler settings matters more than copying a version number.
 
-TypeScript shines when it helps you model reality — not when it forces you to fight types all day. A few small defaults can make a codebase feel <mark>calmer, safer, and easier to refactor</mark>.
+## Turn on the useful checks
 
-<MediaContainer
-  src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&fit=crop"
-  alt="TypeScript code on screen"
-/>
+Start with `strict: true` in `tsconfig.json`. It includes checks such as `strictNullChecks`, which forces you to handle a value that might be missing. Add `noUncheckedIndexedAccess` if unchecked array and dictionary reads are a recurring source of bugs. Tighten flags incrementally in an existing codebase so failures remain reviewable.
 
-## Practical rules of thumb
+Type checking does not validate data at runtime. Anything from a request, local storage, or an external API crosses a trust boundary. Parse it before treating it as a domain object; this project uses Zod for that job. A type assertion like `payload as User` only changes what the compiler believes.
 
-- Turn on strictness and fix the sharp edges early.
-- Prefer readable types over clever types.
-- Use unions for “one of these”, interfaces for “shape of this”.
-- Avoid `any` as a shortcut; it becomes ~~future debt~~ fast.
+## Model states explicitly
 
-## One pattern worth memorizing
+A boolean such as `isLoading` beside an optional `data` and an optional `error` permits contradictory combinations. A discriminated union makes the allowed states visible:
 
 ```ts
-type Result<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+type LoadState<T> =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; message: string };
 
-export function parseNumber(input: string): Result<number> {
-  const n = Number(input);
-  return Number.isFinite(n) ? { ok: true, value: n } : { ok: false, error: "Not a number" };
+function label<T>(state: LoadState<T>): string {
+  switch (state.status) {
+    case "idle": return "Ready";
+    case "loading": return "Loading";
+    case "success": return "Loaded";
+    case "error": return state.message;
+  }
 }
 ```
 
-## Wrap-up
+The `status` field narrows the other fields. When a new state is added, the compiler points to places that need a decision. Use this technique for meaningful workflows, not for every tiny variable.
 
-The best TypeScript code reads like good documentation: clear names, predictable shapes, and errors that point you to the fix.
+## Prefer `unknown` at boundaries
+
+`any` turns off checks and spreads uncertainty to callers. `unknown` makes you prove what a value is before using it. A small parser or schema can turn `unknown` into a useful type. Once data has been validated, keep the trusted type inside the application instead of parsing it again in every component.
+
+```ts
+function readMessage(value: unknown): string | null {
+  if (typeof value !== "object" || value === null) return null;
+  if (!("message" in value) || typeof value.message !== "string") return null;
+  return value.message;
+}
+```
+
+## Use inference where it helps
+
+Let TypeScript infer obvious local values. Name types for boundaries: exported function parameters, API responses after validation, component props, and shared domain models. Use `satisfies` when you want to check an object against a contract while retaining its specific inferred values. Avoid deeply clever conditional types if a plain union communicates the same rule.
+
+```ts
+const labels = {
+  save: "Save changes",
+  cancel: "Cancel",
+} satisfies Record<string, string>;
+```
+
+A clear error message is often worth more than a perfectly abstract helper. When a generic type becomes difficult to explain, try a concrete function with a narrow purpose.
+
+## Keep migration work honest
+
+TypeScript 5.9 changed some library declarations, including typed-array relationships. If an upgrade reports a new error, first check the release notes and matching `@types` packages. Do not silence it with a chain of assertions until you understand whether the runtime value really meets the expected contract. Run `tsc --noEmit` in CI so the same checks apply to every change.
+
+The [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) explains narrowing, and the [5.9 release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html) cover version-specific changes.

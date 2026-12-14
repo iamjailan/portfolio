@@ -1,146 +1,73 @@
 ---
 title: "Building Scalable Design Systems with React and Tailwind"
-publishedAt: "2024-12-01"
-updatedAt: "2024-12-01"
-author: "John Doe"
-summary: "A comprehensive guide to creating maintainable design systems that scale with your team and product."
-image: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=800&h=192&fit=crop"
+publishedAt: "2026-12-02"
+updatedAt: "2026-12-14"
+author: "Jailan Samun"
+readingMinutes: 4
+summary: "A practical React 19 and Tailwind CSS 4 guide to tokens, components, accessibility, and releases."
+image: "/blog/building-design-systems.webp"
 ---
 
-Design systems are the backbone of consistent user interfaces. Here's how to build one that scales.
+A design system is a shared set of decisions: colors, spacing, typography, interaction patterns, and the rules for using them. A folder of components helps, but it will not create consistency on its own. This guide uses React 19 and Tailwind CSS 4, the versions used by this site, and focuses on the small foundation a team can maintain.
 
-## Why Design Systems Matter
+## Start with decisions, then tokens
 
-A well-crafted design system provides:
+Audit a few real screens before naming tokens. Look for repeated colors, spacing values, radii, and focus treatments. Separate semantic tokens such as `surface` or `danger` from raw palette values. A button should ask for `primary`, not know which shade of blue currently represents the brand.
 
-- **Consistency** across all products
-- **Faster development** with reusable components
-- **Better collaboration** between designers and developers
-- **Reduced technical debt** over time
+Tailwind 4 defines utility-facing tokens in CSS with `@theme`. When values depend on a light or dark theme, CSS variables can provide the changing value and `@theme inline` can expose it as a utility.
 
-## Core Principles
+```css
+@import "tailwindcss";
 
-### 1. Start with Tokens
+:root { --app-surface: #ffffff; }
+[data-theme="dark"] { --app-surface: #171717; }
 
-Design tokens are the atomic values of your system:
-
-```typescript title="tokens.ts"
-export const tokens = {
-  colors: {
-    primary: {
-      50: '#eff6ff',
-      500: '#3b82f6',
-      900: '#1e3a8a',
-    },
-    neutral: {
-      0: '#ffffff',
-      100: '#f5f5f5',
-      900: '#171717',
-    },
-  },
-  spacing: {
-    xs: '0.25rem',
-    sm: '0.5rem',
-    md: '1rem',
-    lg: '1.5rem',
-    xl: '2rem',
-  },
-  radii: {
-    sm: '0.25rem',
-    md: '0.5rem',
-    lg: '1rem',
-    full: '9999px',
-  },
-} as const;
-```
-
-### 2. Build Primitive Components
-
-Start with the basics:
-
-```tsx title="Button.tsx"
-import { cva, type VariantProps } from "class-variance-authority";
-
-const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md font-medium transition-colors",
-  {
-    variants: {
-      variant: {
-        primary: "bg-primary text-white hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-      },
-      size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4",
-        lg: "h-12 px-6 text-lg",
-      },
-    },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
-  }
-);
-
-interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
-
-export function Button({ variant, size, className, ...props }: ButtonProps) {
-  return (
-    <button className={buttonVariants({ variant, size, className })} {...props} />
-  );
+@theme inline {
+  --color-surface: var(--app-surface);
+  --color-action: #2563eb;
 }
 ```
 
-## Component Composition
+Now `bg-surface` reads as a design decision rather than an implementation detail. Document token names and contrast expectations before adding dozens of near-duplicates.
 
-Build complex components from primitives:
+## Build one primitive at a time
 
-| Level | Examples | Purpose |
-|-------|----------|---------|
-| Tokens | Colors, spacing, typography | Foundation |
-| Primitives | Button, Input, Badge | Building blocks |
-| Patterns | Card, Modal, Dropdown | Common UI patterns |
-| Templates | PageHeader, Sidebar | Layout structures |
+Start with a Button, Input, and Dialog because they reveal your requirements quickly. A Button needs visual variants, loading and disabled states, keyboard focus, and a clear distinction from a link. Keep the public API small: `variant` and `size` are easier to maintain than a long list of one-off booleans.
 
-## Documentation is Key
+```tsx
+import type { ComponentProps } from "react";
 
-> "A design system without documentation is just a component library."
+type ButtonProps = ComponentProps<"button"> & {
+  variant?: "primary" | "secondary";
+};
 
-Every component should include:
+export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
+  const tone = variant === "primary"
+    ? "bg-action text-white"
+    : "bg-surface text-foreground border";
 
-1. **Usage examples** - Show common use cases
-2. **Props documentation** - Explain all options
-3. **Accessibility notes** - ARIA labels, keyboard nav
-4. **Do's and Don'ts** - Guide proper usage
-
-## Versioning Strategy
-
-```json title="package.json"
-{
-  "name": "@company/design-system",
-  "version": "2.1.0",
-  "peerDependencies": {
-    "react": "^18.0.0",
-    "tailwindcss": "^3.0.0"
-  }
+  return <button className={`rounded-md px-4 py-2 focus-visible:outline-2 ${tone} ${className}`} {...props} />;
 }
 ```
 
-Use semantic versioning:
-- **Major**: Breaking changes
-- **Minor**: New features (backward compatible)
-- **Patch**: Bug fixes
+This example shows the shape, not a complete production component. Test disabled behavior, focus visibility, contrast, and all supported themes in the actual app. For complex interactions such as Dialog, use an accessible primitive rather than rebuilding focus management from scratch.
 
-## Conclusion
+## Document behavior with examples
 
-Building a design system is an investment that pays dividends in:
+For each component, show a default example, a form example, a disabled state, and a brief accessibility note. Explain when to use a Button versus a Link. Include keyboard behavior and the expected accessible name. Examples are more useful than a prop table alone because they show how pieces fit together.
 
-- Developer productivity
-- Design consistency
-- User experience
-- Team collaboration
+A small system can organize components into three levels:
 
-Start small, iterate often, and document everything.
+| Level | Examples | Question it answers |
+| --- | --- | --- |
+| Tokens | Color, spacing, type | What values mean |
+| Primitives | Button, Input, Badge | How one control behaves |
+| Patterns | Form row, navigation, card | How controls work together |
+
+Avoid turning every page section into a reusable component. Promote a pattern only after it appears more than once and its shared behavior is clear.
+
+## Release changes safely
+
+Treat accessibility and visual changes as API changes. A new optional variant is usually additive; removing a prop or changing default focus behavior can break consumers. Use semantic versions for a published package, release notes with migration examples, and visual review for important states. Keep React and Tailwind compatibility in the package policy aligned with the applications that actually consume it. An example claiming React 18 and Tailwind 3 support would be misleading for a system built only for React 19 and Tailwind 4.
+
+Start with a few well-tested primitives, collect feedback from real screens, and let the system grow from repeated needs. Tailwind's [theme variable guide](https://tailwindcss.com/docs/theme) is the source for the CSS token syntax used here.

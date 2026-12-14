@@ -7,7 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: new URL("/sitemap.xml", DATA.url).toString(),
+    sitemap: [
+      new URL("/sitemap.xml", DATA.url).toString(),
+      new URL("/blog/sitemap.xml", DATA.url).toString(),
+    ],
     host: DATA.url,
   };
 }

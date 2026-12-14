@@ -1,6 +1,5 @@
 import { DATA } from "@/data/resume";
 import type { MetadataRoute } from "next";
-import { allPosts } from "content-collections";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -20,7 +19,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
   ];
-
-
   return [...staticPages];
 }

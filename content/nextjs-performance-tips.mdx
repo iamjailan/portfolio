@@ -1,56 +1,70 @@
 ---
 title: "10 Next.js Performance Tips for Production Apps"
-publishedAt: "2024-12-05"
-updatedAt: "2024-12-05"
-author: "John Doe"
-summary: "Practical optimization techniques to make your Next.js applications blazing fast in production."
-image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=192&fit=crop"
+publishedAt: "2026-12-04"
+updatedAt: "2026-12-14"
+author: "Jailan Samun"
+readingMinutes: 4
+summary: "Ten practical ways to measure and improve a Next.js 16 App Router application."
+image: "/blog/nextjs-performance-tips.webp"
 ---
 
-Performance isn't optional—it's a feature. Here are battle-tested tips for optimizing Next.js apps.
+Next.js 16 gives you strong performance tools, but the fastest app is the one whose slow paths you have actually measured. These tips assume the App Router. Check your configuration before copying caching examples: Cache Components are opt-in with `cacheComponents: true`, and the older caching model still applies when that option is absent.
 
-# 2. Optimize Images
+## 1. Measure a production build
 
-Always use `next/image`
+Development mode includes work that users never see in production. Run `next build` and `next start`, then inspect the route summary and measure a real journey with browser performance tools. Track the largest contentful paint, interaction responsiveness, and layout shifts on both desktop and a slower mobile connection. Fix the biggest delay first instead of polishing a tiny component that is already fast.
+
+## 2. Keep most rendering on the server
+
+A Server Component sends rendered output without shipping its component code to the browser. Add `"use client"` only where you need state, effects, or browser APIs. Keep the client boundary around an interactive widget rather than a whole page. A server-rendered article with a small client-side search box usually costs less JavaScript than a client-rendered article tree.
+
+## 3. Size and prioritize images deliberately
+
+Use `next/image` with meaningful `sizes` for responsive images. A hero that is the likely largest contentful paint element can use `preload`; in Next.js 16, `priority` is deprecated. Most card images should remain lazy-loaded. Provide a stable aspect ratio so images do not move surrounding text while loading.
 
 ```tsx
-import Image from 'next/image';
+import Image from "next/image";
 
-export function Hero() {
-  return (
-    <Image
-      src="/hero.jpg"
-      alt="Hero image"
-      width={1200}
-      height={600}
-      priority // Load immediately for LCP
-      placeholder="blur"
-      blurDataURL="data:image/jpeg;base64,..."
-    />
-  );
-}
+<Image
+  src="/blog/nextjs-performance-tips.webp"
+  alt="Abstract performance illustration"
+  width={1200}
+  height={800}
+  sizes="(max-width: 672px) 100vw, 624px"
+  preload
+/>;
 ```
 
+Use `preload` for a clear hero, not every image in a grid. Compress source files before committing them; optimization at request time cannot recover bytes already spent storing an oversized original.
 
-## 4. Implement Proper Caching
+## 4. Choose a cache policy for each data source
 
-| Strategy | Use Case | TTL |
-|----------|----------|-----|
-| `force-cache` | Static data | Forever |
-| `revalidate: 3600` | Semi-static | 1 hour |
-| `revalidate: 60` | Frequently updated | 1 minute |
-| `no-store` | Real-time data | Never cache |
+In the previous caching model, an ordinary server `fetch` is not automatically a durable cache. Opt into a stable response with `cache: "force-cache"`, use `next: { revalidate: 3600 }` when hourly freshness is acceptable, or use `cache: "no-store"` for request-specific data. Do not assume that rendering a page on the server makes every data call cached.
 
-## 5. Minimize Client Components
+With Cache Components enabled, mark safe functions or components with `"use cache"`, then set `cacheLife` and `cacheTag` as needed. After a mutation, use `revalidateTag` for background refresh or `updateTag` when the same user must immediately see their change. Choose one model based on the app's configuration.
 
-Every `'use client'` directive adds to your JavaScript bundle. Keep client components small and focused:
+## 5. Stream slow sections
 
-## 6. Bundle Analysis
+A slow recommendation service should not hold up a fast article heading. Put independent, request-time sections behind `Suspense` and show a useful fallback. Streaming lets the shell arrive while slower data loads. Measure the result: a loading skeleton that shifts the page or hides essential content can make the experience worse.
 
-```bash title="terminal"
-# Install analyzer
-npm install @next/bundle-analyzer
+## 6. Avoid duplicate work
 
-# Run analysis
-ANALYZE=true npm run build
-```
+Fetch shared data once where possible and pass the result down. When independent requests can run together, start them together rather than awaiting each in sequence. Keep database queries narrow: select needed columns, paginate large collections, and add indexes for frequent filters. A fast framework cannot compensate for a slow query.
+
+## 7. Audit third-party scripts
+
+Analytics, chat widgets, and embeds can dominate main-thread time. Remove scripts that no longer provide value. Load remaining scripts at a time that matches their purpose and test the site with and without them. A small bundle report is useful, but a browser trace shows whether a script actually blocks interaction.
+
+## 8. Keep navigation predictable
+
+Use `Link` for internal navigation and let Next.js prefetch when it helps. Avoid prefetching large numbers of links on a dense page without checking network cost. Keep route-level loading states useful and avoid replacing a nearly instant navigation with a distracting full-page spinner.
+
+## 9. Inspect bundle boundaries
+
+Use a bundle analyzer when a route ships more JavaScript than expected. Look for large dependencies pulled into Client Components, duplicate libraries, and utility code imported through broad entry points. Prefer moving work back to the server before reaching for a new package or complicated memoization.
+
+## 10. Recheck after deployment
+
+Production caching, network distance, and real devices change the numbers. Compare field data before and after each change, and keep an eye on regressions after adding images or scripts. Performance is an ongoing budget, not a one-time pass.
+
+For API details, see the [Next.js Image guide](https://nextjs.org/docs/app/api-reference/components/image) and the [caching guide without Cache Components](https://nextjs.org/docs/app/guides/caching-without-cache-components).

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
 import { mdxComponents } from "@/mdx-components";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 function getSortedPosts() {
@@ -60,6 +61,7 @@ export async function generateMetadata({
       description,
       type: "article",
       publishedTime,
+      modifiedTime: post.updatedAt ?? post.publishedAt,
       url: canonicalUrl,
       siteName: DATA.name,
       locale: "en_US",
@@ -116,7 +118,7 @@ export default async function Blog({
     "@type": "BlogPosting",
     headline: post.title,
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post.updatedAt ?? post.publishedAt,
     description: post.summary,
     image: imageUrl,
     url: canonicalUrl,
@@ -155,13 +157,26 @@ export default async function Blog({
           Back to Blog
         </Link>
       </div>
-      <div className="flex flex-col gap-4">
-        <h1 className="title font-semibold text-3xl md:text-4xl tracking-tighter leading-tight">
-          {post.title}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {formatDate(post.publishedAt)}
-        </p>
+      <div className="relative flex min-h-72 items-end overflow-hidden rounded-xl border border-border bg-slate-950 sm:min-h-96">
+        {post.image && (
+          <Image
+            src={post.image}
+            alt=""
+            fill
+            preload
+            sizes="(max-width: 672px) 100vw, 624px"
+            className="object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent" />
+        <div className="relative p-6 sm:p-8">
+          <p className="mb-3 text-sm text-slate-200">
+            {formatDate(post.publishedAt)} · {post.readingMinutes} min read
+          </p>
+          <h1 className="title text-3xl font-semibold leading-tight tracking-tighter text-white sm:text-4xl">
+            {post.title}
+          </h1>
+        </div>
       </div>
       <div className="my-6 flex w-full items-center">
         <div

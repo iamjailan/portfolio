@@ -1,33 +1,50 @@
 ---
 title: "REST API Design Principles That Stand the Test of Time"
-publishedAt: "2024-12-12"
-updatedAt: "2024-12-12"
-author: "John Doe"
-summary: "Learn how to design APIs that developers love to use and are easy to maintain."
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=192&fit=crop"
+publishedAt: "2026-12-12"
+updatedAt: "2026-12-14"
+author: "Jailan Samun"
+readingMinutes: 4
+summary: "A practical guide to HTTP semantics, predictable resources, pagination, and useful API errors."
+image: "/blog/api-design-principles.webp"
 ---
 
-# REST API Design Principles That Stand the Test of Time
+A good API lets a client predict what will happen before reading every endpoint's implementation. Resource names, HTTP methods, status codes, and errors should tell one coherent story. These principles follow current HTTP semantics and the Problem Details format in RFC 9457; they work across frameworks and languages.
 
-Great APIs feel boring in the best way: predictable, consistent, and easy to reason about. When the surface area is simple, teams ship faster and clients break less often.
+## Name resources around the domain
 
-This is a lightweight checklist you can keep in mind while designing new endpoints or reviewing an existing API.
+Prefer stable nouns such as `/projects`, `/projects/42`, and `/projects/42/tasks`. Use query parameters for filtering and ordering a collection: `GET /projects?status=active&sort=createdAt`. Pick a casing convention and apply it everywhere. A path should identify a resource, not describe a sequence of internal function calls.
 
-## Core principles
+A collection endpoint needs documented limits. Even a small data set can grow. State the default page size, maximum size, ordering, and whether a client should follow a cursor or use numbered pages. Cursor pagination is often safer for rapidly changing collections because inserting a new row can shift page numbers.
 
-- Use clear, consistent **resource names** (think nouns).
-- Keep behavior aligned with **HTTP semantics** (read vs write).
-- Return **consistent response shapes** so clients don’t guess.
-- Prefer **sane defaults** with optional query parameters for filtering/sorting.
+## Match the HTTP method to the operation
 
-## A simple checklist
+`GET` retrieves data and should not create a record or trigger a payment. Browsers and crawlers can follow a GET link without asking permission. `POST` commonly creates a resource or starts an action. `PUT` replaces a known resource, `PATCH` changes part of it, and `DELETE` removes it. HTTP defines PUT and DELETE as idempotent in their intended effect; repeating the same request should not create another copy.
 
-1. Pick stable resource paths (plural nouns are a common convention).
-2. Use a small set of status codes consistently.
-3. Document pagination and what “next/previous” means.
-4. Be explicit about authentication and authorization requirements.
-5. Add brief examples in docs for the “happy path” and common errors.
+For a successful create, return `201 Created` with a `Location` header pointing to the new resource when possible. Use `204 No Content` only when there is no response body. A missing resource is `404`, an unauthenticated request is `401`, and an authenticated caller without permission is `403`. Use `409 Conflict` for a state conflict and a suitable client-error code for invalid input. Document the exact cases your API returns instead of making callers guess.
 
-## Wrap-up
+## Make errors actionable
 
-If you optimize for consistency first, your API will be easier to document, easier to test, and easier for others to adopt.
+A consistent error format saves every client from writing endpoint-specific parsers. RFC 9457 defines `application/problem+json`, with fields such as `type`, `title`, `status`, `detail`, and `instance`.
+
+```json
+{
+  "type": "https://api.example.com/problems/invalid-transition",
+  "title": "Invalid project transition",
+  "status": 409,
+  "detail": "An archived project cannot move directly to active."
+}
+```
+
+Keep public messages useful without leaking database queries, secrets, or internal stack traces. For field validation, add a documented extension containing the field errors. Give clients a stable problem `type` to branch on; prose in `detail` may change as your wording improves.
+
+## Plan for retries and change
+
+Networks fail after a server has completed a request but before the client sees the response. If a client retries a payment-like POST, an idempotency key can prevent duplicate side effects. Document the key's scope, expiry, and behavior for mismatched payloads. Use timeouts and retries carefully; an idempotent HTTP method still needs a correct server implementation.
+
+Avoid versioning every small addition. Adding an optional response field is usually easier to absorb than renaming an existing field or changing its meaning. When you must make a breaking change, publish a migration path and support window. Test examples against the actual service, because examples become a contract readers rely on.
+
+## A review checklist
+
+Before release, check one complete client journey: authenticate, list resources, follow pagination, create or update an item, handle an expected error, and retry a request. Confirm that status codes, headers, response bodies, and documentation agree. Consistency is more valuable than a clever endpoint name.
+
+See [MDN's HTTP method reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) and [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) for the underlying semantics.
